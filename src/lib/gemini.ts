@@ -1,9 +1,18 @@
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
+const apiKey = process.env.GEMINI_API_KEY || '';
+let ai: GoogleGenAI | null = null;
+try {
+  if (apiKey) {
+    ai = new GoogleGenAI({ apiKey });
+  }
+} catch (e) {
+  console.warn("Could not initialize GoogleGenAI", e);
+}
 
 export const getHealthAssistant = async (prompt: string, membership: 'free' | 'premium' = 'free', history: { role: string, parts: { text: string }[] }[] = []) => {
   try {
+    if (!ai) throw new Error("API key missing or invalid");
     const response = await ai.models.generateContent({
       model: "gemini-3-flash-preview",
       contents: [
@@ -32,6 +41,7 @@ Responde siempre en español.`,
 
 export const getSmartTriage = async (symptoms: string, membership: 'free' | 'premium' = 'free') => {
   try {
+    if (!ai) throw new Error("API key missing or invalid");
     const response = await ai.models.generateContent({
       model: "gemini-3-flash-preview",
       contents: [{ role: 'user', parts: [{ text: symptoms }] }],
@@ -88,6 +98,7 @@ Responde siempre en español.`,
 
 export const getDailyHealthTip = async (language: string = 'es', membership: 'free' | 'premium' = 'free') => {
   try {
+    if (!ai) throw new Error("API key missing or invalid");
     const response = await ai.models.generateContent({
       model: "gemini-3-flash-preview",
       contents: [{ role: 'user', parts: [{ text: "Genera un consejo de salud breve, motivador y práctico para hoy." }] }],
